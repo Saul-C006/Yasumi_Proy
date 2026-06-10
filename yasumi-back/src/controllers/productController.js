@@ -22,12 +22,12 @@ const cleanCategoryName = (nombre) => {
 // Guardar imagen enviada como Base64 en la carpeta pública de la categoría correspondiente
 const guardarImagenBase64 = async (base64Str, originalName, id_categoria) => {
     try {
-        // 1. Obtener nombre de la categoría
+        //Obtener nombre de la categoría
         const [rows] = await pool.query('SELECT nombre FROM CATEGORIA WHERE id_categoria = ?', [id_categoria]);
         const catNombre = rows.length > 0 ? rows[0].nombre : 'otros';
         const catFolder = cleanCategoryName(catNombre);
 
-        // 2. Extraer datos del string Base64
+        //Extraer datos del string Base64
         const matches = base64Str.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
         if (!matches || matches.length !== 3) {
             throw new Error('Formato base64 inválido');
@@ -38,16 +38,16 @@ const guardarImagenBase64 = async (base64Str, originalName, id_categoria) => {
         const cleanName = path.basename(originalName, ext).replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
         const filename = `${Date.now()}_${cleanName}${ext}`;
 
-        // 3. Ruta de destino en el frontend
+        //Ruta de destino en el frontend
         const publicDir = getFrontendPublicDir();
         const targetDir = path.join(publicDir, 'productos', catFolder);
 
-        // 4. Asegurar que exista el directorio
+        //Asegurar que exista el directorio
         if (!fs.existsSync(targetDir)) {
             fs.mkdirSync(targetDir, { recursive: true });
         }
 
-        // 5. Guardar archivo
+        //Guardar archivo
         const targetPath = path.join(targetDir, filename);
         fs.writeFileSync(targetPath, fileBuffer);
 
@@ -125,7 +125,7 @@ export const crearProducto = async (req, res) => {
     }
 };
 
-// Editar producto
+//Editar producto
 export const editarProducto = async (req, res) => {
     const { id } = req.params;
     const { nombre, descripcion, id_categoria, tipo, imagen_url, emoji, precio, stock, stock_minimo, imagen_base64, imagen_nombre } = req.body;

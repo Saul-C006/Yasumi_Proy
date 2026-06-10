@@ -9,13 +9,11 @@ import Productos from './pages/Productos';
 import Reportes from './pages/Reportes';
 import Usuarios from './pages/Usuarios';
 
-// Protección: Si NO está logueado → va al login
 function RutaPrivada({ children }) {
   const { usuario } = useAuth();
   return usuario ? children : <Navigate to="/login" replace />;
 }
 
-// Protección: Si NO es admin → va al dashboard
 function RutaAdmin({ children }) {
   const { usuario, esAdmin } = useAuth();
   if (!usuario) return <Navigate to="/login" replace />;
@@ -26,7 +24,6 @@ function RutaAdmin({ children }) {
 function AppContent() {
   const { usuario } = useAuth();
 
-  // Si no está logueado, SOLO puede ver el Login
   if (!usuario) {
     return (
       <Routes>
@@ -36,7 +33,6 @@ function AppContent() {
     );
   }
 
-  // Si es Invitado o Cliente, SOLO puede ver el Catálogo
   if (usuario.rol === 'invitado' || usuario.rol === 'cliente') {
     return (
       <>
@@ -49,7 +45,6 @@ function AppContent() {
     );
   }
 
-  // Si está logueado normalmente, ve la app con navbar
   return (
     <>
       <Navbar />
@@ -60,7 +55,6 @@ function AppContent() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/catalogo" element={<Catalogo />} />
 
-        {/* Rutas exclusivas de admin */}
         <Route path="/productos" element={
           <RutaAdmin><Productos /></RutaAdmin>
         } />

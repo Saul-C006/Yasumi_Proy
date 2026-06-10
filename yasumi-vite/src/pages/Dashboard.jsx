@@ -19,7 +19,6 @@ export default function Dashboard() {
 
   return (
     <div>
-      {/* Hero */}
       <div className="hero">
         <div style={{ position: 'relative', zIndex: 1 }}>
           <div style={{
@@ -54,7 +53,6 @@ export default function Dashboard() {
       </div>
 
       <div className="page">
-        {/* Stats */}
         <div className="stats-grid">
           <div className="stat-card">
             <div className="stat-value">{stats.activos}</div>
@@ -78,7 +76,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Categorías */}
         <div className="page-header">
           <h2 className="page-title">Categorías</h2>
         </div>
@@ -113,7 +110,6 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Productos Destacados */}
         <div className="page-header">
           <h2 className="page-title">Productos <span>Destacados</span></h2>
           <button className="btn btn-secondary btn-sm" onClick={() => navigate('/catalogo')}>

@@ -2,7 +2,6 @@ import { pool } from '../config/db.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
-// Evaluar fortaleza de contraseña en el backend
 const evaluarFortaleza = (password) => {
     if (!password) return 'debil';
     const tieneMayus  = /[A-Z]/.test(password);
@@ -21,7 +20,7 @@ export const login = async (req, res) => {
     const { email, password, captchaA, captchaB, captchaInput } = req.body;
 
     try {
-        // 1. Validar CAPTCHA matemático
+        // Validar captcha
         if (captchaA === undefined || captchaB === undefined || !captchaInput) {
             return res.status(400).json({ error: 'Debe resolver el CAPTCHA para continuar' });
         }
@@ -29,7 +28,7 @@ export const login = async (req, res) => {
             return res.status(400).json({ error: 'Resultado del CAPTCHA incorrecto' });
         }
 
-        // 2. Buscar usuario en base de datos (PERSONA + USUARIO)
+        // Buscar usuario en la base de datos 
         const [rows] = await pool.query(
             `SELECT p.idPersona, p.nombre, p.paterno, p.materno, p.email, 
                     u.id_sucursal, u.password, u.rol, u.activo
@@ -45,12 +44,11 @@ export const login = async (req, res) => {
 
         const user = rows[0];
 
-        // 3. Verificar si el usuario está activo
+        //Verificar si el usuario está activo
         if (!user.activo) {
             return res.status(403).json({ error: 'El usuario se encuentra inactivo' });
         }
 
-        // 4. Contrastar contraseña (soportando hashes $2y$ de PHP reemplazándolos con $2a$)
         let dbHash = user.password;
         if (dbHash.startsWith('$2y$')) {
             dbHash = '$2a$' + dbHash.substring(4);
@@ -63,7 +61,7 @@ export const login = async (req, res) => {
         if (!isMatch) {
             return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
         }
-        // 5. Mapear rol de BD a Frontend ('Administrador' -> 'admin', 'Cliente' -> 'cliente', etc.)
+        //Mapear rol de BD a Frontend
         let rolFrontend = 'vendedor';
         const dbRol = (user.rol || '').toLowerCase().trim();
         if (dbRol === 'administrador' || dbRol === 'admin') {
@@ -72,7 +70,7 @@ export const login = async (req, res) => {
             rolFrontend = 'cliente';
         }
 
-        // 6. Generar token JWT
+        //Generar token JWT
         const secret = process.env.JWT_SECRET || 'yasumi_secret_token_key_2026';
         const token = jwt.sign(
             { 
@@ -85,7 +83,7 @@ export const login = async (req, res) => {
             { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
         );
 
-        // 7. Registrar LOG de acceso (INGRESO)
+        //Registrar LOG de acceso
         const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
         const ipLimpia = ip.includes('::ffff:') ? ip.split('::ffff:')[1] : ip;
         const browser = req.headers['user-agent'] || 'Desconocido';
@@ -126,22 +124,22 @@ export const register = async (req, res) => {
 
     const connection = await pool.getConnection();
     try {
-        // 1. Validar fortaleza de contraseña
+        //Validar fortaleza de contraseña
         const fortaleza = evaluarFortaleza(password);
         if (fortaleza === 'debil') {
             return res.status(400).json({ error: 'La contraseña es muy débil. Debe tener al menos 6 caracteres con letras y números.' });
         }
 
-        // 2. Verificar si el email ya existe
+        //Verificar si el email ya existe
         const [existing] = await pool.query('SELECT idPersona FROM PERSONA WHERE email = ?', [email]);
         if (existing.length > 0) {
             return res.status(400).json({ error: 'El correo electrónico ya está registrado' });
         }
 
-        // 3. Encriptar contraseña
+        //Encriptar contraseña
         const passwordHash = await bcrypt.hash(password, 10);
 
-        // 4. Determinar si la petición proviene de un administrador autenticado
+        //Determinar si la petición proviene de un administrador autenticado
         let esAdminCreando = false;
         let rolBD = 'Cliente';
 
@@ -156,27 +154,27 @@ export const register = async (req, res) => {
                     rolBD = rol === 'admin' ? 'Administrador' : 'Atención al Cliente';
                 }
             } catch (err) {
-                // Token inválido o expirado, se trata como registro público
+                // Token inválido o expirado
             }
         }
 
-        // 5. Iniciar transacción
+        //Iniciar transacción
         await connection.beginTransaction();
 
-        // 6. Insertar en PERSONA
+        //Insertar en PERSONA
         const [personaResult] = await connection.query(
             `INSERT INTO PERSONA (nombre, paterno, materno, email) VALUES (?, ?, ?, ?)`,
             [nombre, paterno || null, materno || null, email]
         );
         const idPersona = personaResult.insertId;
 
-        // 7. Insertar en USUARIO (sucursal 1 por defecto)
+        //Insertar en USUARIO
         await connection.query(
             `INSERT INTO USUARIO (id_usuario, id_sucursal, password, rol, activo) VALUES (?, 1, ?, ?, 1)`,
             [idPersona, passwordHash, rolBD]
         );
 
-        // 8. Si es registro público (Cliente), también insertar en CLIENTE
+        //Si es registro público (Cliente), también insertar en CLIENTE
         if (rolBD === 'Cliente') {
             await connection.query(
                 `INSERT INTO CLIENTE (id_cliente, telefono, direccion, fecha_nacimiento, activo) VALUES (?, NULL, NULL, NULL, 1)`,
@@ -231,7 +229,7 @@ export const logout = async (req, res) => {
 // Iniciar sesión como Invitado
 export const loginInvitado = async (req, res) => {
     try {
-        // 1. Buscar si la persona ya existe para evitar errores de duplicado
+        //Buscar si la persona ya existe para evitar errores de duplicado
         let [personaRows] = await pool.query(
             'SELECT idPersona AS idPersona, idPersona AS idpersona FROM PERSONA WHERE email = ?',
             ['invitado@yasumi.com']
@@ -301,7 +299,7 @@ export const loginInvitado = async (req, res) => {
             }
         }
 
-        // 2. Registrar el LOG de acceso (INGRESO)
+        //Registrar el LOG de acceso (INGRESO)
         const ip = req.headers['x-forwarded-for'] || (req.socket ? req.socket.remoteAddress : '') || '127.0.0.1';
         const ipLimpia = ip.includes('::ffff:') ? ip.split('::ffff:')[1] : ip;
         const browser = req.headers['user-agent'] || 'Desconocido';
@@ -312,7 +310,7 @@ export const loginInvitado = async (req, res) => {
             [idInvitado, ipLimpia, browser]
         );
 
-        // 3. Generar token JWT para el invitado
+        //Generar token JWT para el invitado
         const secret = process.env.JWT_SECRET || 'yasumi_secret_token_key_2026';
         const token = jwt.sign(
             { 

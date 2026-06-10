@@ -45,7 +45,6 @@ export default function Catalogo() {
         </span>
       </div>
 
-      {/* Buscador */}
       <div className="search-bar">
         <div className="search-wrapper" style={{ flex: 2, display: 'flex', alignItems: 'center'}}>
           <SearchIcon size={18} style={{ color: 'var(--texto-secundario)', marginLeft: '12px', marginRight: '10px', zIndex: 1 }} />
@@ -61,7 +60,6 @@ export default function Catalogo() {
         </select>
       </div>
 
-      {/* Pills de categoría */}
       <div className="category-pills">
         {pillCategorias.map((c) => (
           <button key={c} className={`pill ${categoria === c ? 'active' : ''}`} onClick={() => setCategoria(c)}>

@@ -153,7 +153,6 @@ export default function Login() {
     <div className="login-page">
       <div className="login-card">
         
-        {/* Logo */}
         <div className="login-logo">
           <div className="login-logo-icon" style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.5rem' }}>
             <FlowerIcon size={48} />
@@ -162,7 +161,6 @@ export default function Login() {
           <div className="login-subtitle">Florería & Regalos</div>
         </div>
 
-        {/* Tab Switcher */}
         <div style={{
           display: 'flex',
           background: '#F1F5F9',
@@ -196,7 +194,6 @@ export default function Login() {
           </div>
         )}
 
-        {/* Nombre (solo registro) */}
         {modo === 'registro' && (
           <div className="form-group">
             <label className="form-label">Nombre y Apellidos</label>
@@ -216,7 +213,6 @@ export default function Login() {
           {errores.email && <div className="form-error">{errores.email}</div>}
         </div>
 
-        {/* Password */}
         <div className="form-group">
           <label className="form-label">Contraseña</label>
           <input type="password" className={`form-control ${errores.password ? 'error' : ''}`}
@@ -231,7 +227,6 @@ export default function Login() {
           )}
         </div>
 
-        {/* CAPTCHA */}
         <div className="form-group" style={{ background: '#F8FAFC', padding: '12px', borderRadius: 'var(--radio)', border: '1px solid var(--borde)' }}>
           <label className="form-label" style={{ marginBottom: 6 }}>Verificación CAPTCHA</label>
           <div className="captcha-box">
