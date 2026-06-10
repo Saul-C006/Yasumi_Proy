@@ -1,0 +1,11 @@
+import { pool } from '../config/db.js';
+
+export const getCategorias = async (req, res) => {
+    try {
+        const [rows] = await pool.query('SELECT id_categoria as id, nombre, descripcion, imagen_url, activo FROM CATEGORIA WHERE activo = 1');
+        res.json(rows);
+    } catch (error) {
+        console.error('Error al obtener categorías:', error);
+        res.status(500).json({ error: 'Error al obtener categorías de la base de datos' });
+    }
+};
